@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orçamento do Projeto - Gerente de Tarefas e Custos</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div>
+                <h1>Orçamento do Projeto</h1>
+                <p class="subtitle">Acompanhe tarefas, horas e custos dos seus projetos de desenvolvimento.</p>
+            </div>
+            <button class="btn btn-outline" id="toggleSummaryBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                </svg>
+                Mostrar Resumo
+            </button>
+        </header>
+
+        <!-- Task List View -->
+        <div id="taskListView" class="view">
+            <div class="section-header">
+                <div>
+                    <h3>Tarefas</h3>
+                    <p class="task-count" id="taskCount">0 tarefas</p>
+                </div>
+                <button class="btn btn-primary" id="addTaskBtn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    Adicionar Tarefa
+                </button>
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="empty-state">
+                <h3>Sem tarefas ainda</h3>
+                <p>Comece adicionando sua primeira tarefa para controlar o tempo e o orçamento</p>
+                <button class="btn btn-primary" onclick="openDialog()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    Adicionar Primeira Tarefa
+                </button>
+            </div>
+
+            <!-- Task List -->
+            <div id="taskList" class="task-list"></div>
+
+            <!-- Running Total -->
+            <div id="runningTotal" class="running-total" style="display: none;">
+                <div>
+                    <p class="label">Total em Andamento</p>
+                    <h2 class="total-amount" id="runningTotalAmount">$0.00</h2>
+                </div>
+                <button class="btn btn-primary" onclick="showSummary()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                    </svg>
+                    Gerar Orçamento
+                </button>
+            </div>
+        </div>
+
+        <!-- Budget Summary View -->
+        <div id="summaryView" class="view" style="display: none;">
+            <div class="summary-header">
+                <h2>Orçamento do Projeto</h2>
+                <p class="subtitle">Visão completa de todas as tarefas e seus respectivos custos</p>
+            </div>
+
+            <div class="card">
+                <table id="summaryTable">
+                    <thead>
+                        <tr>
+                            <th>Nome da Tarefa</th>
+                            <th class="text-right">Horas</th>
+                            <th class="text-right">Tarifa Horária</th>
+                            <th class="text-right">Custo Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="summaryTableBody">
+                        <tr>
+                            <td colspan="4" class="empty-table">Nenhuma tarefa adicionada ainda</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="total-card">
+                <div>
+                    <p class="total-label">Custo Total do Projeto</p>
+                    <h1 class="total-value" id="totalProjectCost">$0.00</h1>
+                </div>
+                <div class="text-right">
+                    <p class="total-label">Total de Horas</p>
+                    <h2 class="total-hours" id="totalProjectHours">0h</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Dialog -->
+    <div id="dialogOverlay" class="dialog-overlay">
+        <div class="dialog">
+            <div class="dialog-header">
+                <h3 id="dialogTitle">Adicionar Nova Tarefa</h3>
+                <button class="close-btn" onclick="closeDialog()">×</button>
+            </div>
+            <p class="dialog-description" id="dialogDescription">
+                Insira os detalhes da tarefa para adicioná-la ao seu orçamento de projeto
+            </p>
+
+            <form id="taskForm" onsubmit="saveTask(event)">
+                <div class="form-group">
+                    <label for="taskName">Nome da Tarefa</label>
+                    <input type="text" id="taskName" placeholder="e.g., Frontend Development" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="taskHours">Horas Estimadas</label>
+                    <input type="number" id="taskHours" placeholder="e.g., 40" min="0" step="0.5" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="taskRate">Tarifa Horária ($)</label>
+                    <input type="number" id="taskRate" placeholder="e.g., 75" min="0" step="1" required>
+                </div>
+
+                <!-- NOVOS CAMPOS ADICIONADOS ABAIXO -->
+                <div class="form-group">
+                    <label for="taskDiscount">Desconto (%)</label>
+                    <input type="number" id="taskDiscount" placeholder="0" min="0" max="100" step="1" value="0">
+                </div>
+
+                <div class="form-group">
+                    <label for="taskUrgency">Urgência</label>
+                    <select id="taskUrgency" style="width: 100%; padding: 0.625rem 0.75rem; border: 1px solid var(--border); border-radius: calc(var(--radius) - 2px); font-size: 0.875rem; background-color: #f3f3f5; color: var(--foreground);">
+                        <option value="1">Sem Urgência (Normal)</option>
+                        <option value="1.2">Com Urgência (+20%)</option>
+                        <option value="1.5">Muita Urgência (+50%)</option>
+                    </select>
+                </div>
+                <!-- FIM DOS NOVOS CAMPOS -->
+
+                <div class="dialog-footer">
+                    <button type="button" class="btn btn-outline" onclick="closeDialog()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary" id="saveBtn">Adicionar Tarefa</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="meu-circulo"></div>
+    <script src="script.js"></script>
+</body>
+</html>
